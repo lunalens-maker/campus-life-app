@@ -1,11 +1,14 @@
 {
   "name": "campus-life-app",
   "private": true,
-  "version": "1.0.8",
+  "version": "1.0.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "android:prepare": "node scripts/prepare-android.mjs",
+    "android:sync": "npm run build && npx cap sync android && npm run android:prepare",
+    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug",
     "preview": "vite preview",
     "test": "vitest run"
   },

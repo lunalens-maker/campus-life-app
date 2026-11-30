@@ -422,6 +422,20 @@ export const StudyPage: React.FC<StudyPageProps> = ({
   return (
     <div className="page-content">
       <h1 className="page-title">学习</h1>
+      <div
+        role="note"
+        style={{
+          padding: '10px 13px',
+          marginBottom: 14,
+          borderRadius: 12,
+          background: '#EEF5FC',
+          color: '#345778',
+          fontSize: 12,
+          lineHeight: 1.55,
+        }}
+      >
+        成绩和课表可从 i智慧工院同步；考试、通知和选课目前显示示例内容。
+      </div>
 
       {/* 顶部大卡片：成绩查询 */}
       <button

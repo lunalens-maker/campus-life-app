@@ -41,9 +41,7 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          mkdir -p android/app/src/main/java/com/campus/lifeapp
-          cp android-plugin/CampusAcademicPlugin.java android/app/src/main/java/com/campus/lifeapp/CampusAcademicPlugin.java
-          cp android-plugin/MainActivity.java android/app/src/main/java/com/campus/lifeapp/MainActivity.java
+          npm run android:prepare
 
       - name: Use fixed debug keystore for consistent APK signing
         run: |

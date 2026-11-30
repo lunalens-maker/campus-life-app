@@ -81,7 +81,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       bindings.zhuli.baseUrl,
       activeWater.code,
       nextAction,
-      preferences.dataMode
+      'demo'
     );
     if (!res.success) {
       onToast(res.message);
@@ -139,6 +139,20 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   return (
     <div className="page-content">
       <h1 className="page-title">校园服务</h1>
+      <div
+        role="note"
+        style={{
+          padding: '11px 13px',
+          marginBottom: 14,
+          borderRadius: 12,
+          background: '#FFF7E8',
+          color: '#805B10',
+          fontSize: 12,
+          lineHeight: 1.55,
+        }}
+      >
+        电费、洗浴和洗衣目前为演示功能。余额、电量与设备状态是样例数据，操作不会连接真实平台或设备。
+      </div>
 
       {/* 顶部三段式切换器 */}
       <div className="segmented-control">

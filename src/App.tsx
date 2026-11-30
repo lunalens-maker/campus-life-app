@@ -151,7 +151,7 @@ export const App: React.FC = () => {
       const next = await wanmeiAdapter.fetchElectricity(
         bindings.wanmei.baseUrl,
         'demo-token',
-        preferences.dataMode,
+        'demo',
         electricity
       );
       setElectricity(next);

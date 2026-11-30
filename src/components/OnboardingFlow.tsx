@@ -197,7 +197,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
             <h1 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 8px' }}>欢迎使用校园助手</h1>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: '0 0 28px' }}>
-              i智慧工院 · 完美校园电费 · 住理生活，一处搞定
+              i智慧工院成绩与课表同步 · 其他服务可先体验演示模式
             </p>
 
             <div className="card" style={{ textAlign: 'left', padding: '18px 20px' }}>

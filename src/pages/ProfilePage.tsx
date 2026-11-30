@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.8';
+const APP_VERSION = '1.0.9';
 const OTA_VERSION_URLS = [
   'https://fastly.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
   'https://gcore.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
@@ -124,7 +124,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 {preferences.dataMode === 'demo'
                   ? '演示数据模式（离线可用）'
-                  : '真实接口模式（直连下方配置地址）'}
+                  : '真实教务模式（只同步成绩与课表）'}
               </div>
             </div>
           </div>
@@ -134,7 +134,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             onClick={() => {
               const nextMode = preferences.dataMode === 'demo' ? 'live' : 'demo';
               onUpdatePreferences({ ...preferences, dataMode: nextMode });
-              onToast(nextMode === 'live' ? '已切换为真实接口模式' : '已切换为演示数据模式');
+              onToast(nextMode === 'live' ? '已切换为真实教务模式（成绩与课表）' : '已切换为演示数据模式');
             }}
           >
             切换为{preferences.dataMode === 'demo' ? '真实' : '演示'}

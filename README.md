@@ -1,51 +1,52 @@
 # 校园助手（Campus Life App）
 
-聚合 **i智慧工院**、**完美校园（宿舍电费查询与低电量提醒）**、**住理生活（洗浴/饮水账密控水）** 与 **自助洗衣** 的移动端校园生活应用。
+校园生活 App，当前已通过 Android 原生 WebView 接入 i智慧工院成绩和课表同步；其他服务模块仍是本地演示。
 
-## 已实现功能
+## 当前接入状态
 
-1. **初次设置 5 步向导**：欢迎 → 连接 i智慧工院（含算术验证码） → 绑定完美校园与住理生活 → 设置低电量阈值 → 完成。
-2. **课程表**：顶部作业/调课提醒卡片、第 1~20 周切换、1~10 节彩色课表网格、点击查看课程详情、手动新增/删除课程。
-3. **校园服务**：
-   - **洗浴/喝水（住理生活）**：账密绑定状态与余额展示、一键启动/停止用水设备、扫码/手动输入设备编号、切换常用设备。
-   - **洗衣**：附近设备 / 历史订单双段切换、扫码/手动输编号、设备空闲/使用中状态、选择洗衣模式并生成订单。
-   - **电费（完美校园）**：多宿舍剩余电量进度条与状态展示、手动刷新、低电量阈值提醒（每天最多一次，支持系统通知测试，不涉及支付扣款）。
-4. **学习教务**：成绩查询（按学期切换、自动计算加权均分/平均绩点/总学分/通过门数）、学业生涯、考试信息、通知消息、已选课程与板块课选退课、**一键导出课程表/成绩单 PDF**。
-5. **我的与数据源切换**：支持离线 **演示数据模式** 与 **真实接口模式** 一键切换，所有数据仅保存在本机。
+- **i智慧工院成绩、课表：真实接入。** 在「我的 → 学校登录并同步成绩、课表」中登录学校统一认证页，成功后读取学期、成绩和所选周课表。登录凭据由学校页面处理，应用不把学校密码写入源码。
+- **完美校园电费、住理生活水控、自助洗衣：未接真实接口。** 页面和操作目前用于演示，不应当作实际余额、电费或设备控制结果。
+- **考试、通知、选课：示例数据。** 尚未接入学校对应接口。
+- 成绩、课表和偏好保存在设备本地；卸载应用或重置数据可能清除本机数据。
 
-## 快速启动
+## 开发运行
 
 ```bash
 npm install
 npm run dev
 ```
 
-启动后在浏览器访问 `http://localhost:5173`（建议使用浏览器开发者工具切换为手机视图，或在同一局域网下用手机直接访问）。
-
-## 运行测试与构建
+## 检查与构建
 
 ```bash
+npm run build
 npm test
-npm run build
 ```
 
-## 如何对接学校真实接口
-
-1. 使用 **Reqable** 或 **Charles** 抓取以下三个平台的真实请求：
-   - **i智慧工院**：登录接口（含算术验证码）、课表接口、成绩接口、考试接口。
-   - **完美校园**：宿舍电费余额查询接口（仅需只读查询）。
-   - **住理生活**：账密登录接口、余额查询与设备启停接口。
-2. 将抓包结果填入 `scripts/verify_apis.py` 运行 `python scripts/verify_apis.py` 验证通过。
-3. 在 `src/adapters/` 下的三个适配器文件中填入对应字段映射，并在 App 的「我的 → 数据源与真实接口对接」中切换为 **真实接口模式**。
-
-## 打包为 Android APK（可选）
-
-本项目为标准 Vite + React 移动端 Web App，后续只需安装 Capacitor 即可直接生成 Android 工程并打包 APK：
+在 Windows 上生成 Android 调试 APK：
 
 ```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init "校园助手" "com.campus.lifeapp" --web-dir dist
-npm run build
-npx cap add android
-npx cap open android
+npm run android:build
 ```
+
+命令会先构建 Web 前端、同步 Capacitor Android 工程，再运行 `scripts/prepare-android.mjs`，将仓库内的原生教务插件与学校 HTTPS 信任配置复制到生成工程，最后调用 Gradle。APK 输出在：
+
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+要求安装 Node.js、JDK 17 或 21、Android SDK，并配置 `ANDROID_HOME` / `ANDROID_SDK_ROOT`。GitHub Actions 使用 Java 21 运行 Gradle；准备脚本将应用源码编译级别固定为 Java 17，兼容本地 JDK 17。
+
+## 原生教务同步
+
+- 插件源码：`android-plugin/CampusAcademicPlugin.java`、`android-plugin/MainActivity.java`
+- 学校 CA 与 Android 网络安全配置：`android-plugin/res/`
+- 准备脚本：`scripts/prepare-android.mjs`
+- API：学校认证用户信息、学期列表、学期周次、成绩、课表。
+- TLS 证书验证保持开启；若学校更换证书颁发机构，需要更新仓库里的 CA 资源。
+
+请勿提交 Reqable/Charles HAR、登录 Cookie、accessToken、密码或个人成绩数据。
+
+## 发布与 OTA
+
+GitHub Actions 在推送到 `main` / `master` 或手动触发时构建调试 APK，并发布 GitHub Release。应用内版本检查从 jsDelivr 镜像读取 `version.json`，下载链接指向最新 Release。版本号需同步更新 `package.json`、`package-lock.json`、`version.json` 与 `src/pages/ProfilePage.tsx` 中的 `APP_VERSION`。
