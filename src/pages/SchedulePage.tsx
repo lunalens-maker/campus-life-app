@@ -83,7 +83,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
   };
 
   return (
-    <div className="page-content" style={{ paddingTop: 12 }}>
+    <div className="page-content">
       {/* 顶部作业/调课提醒卡片 */}
       {activeAlert && (
         <div
