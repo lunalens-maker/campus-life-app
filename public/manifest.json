@@ -1,0 +1,9 @@
+{
+  "name": "校园助手",
+  "short_name": "校园助手",
+  "description": "聚合 i智慧工院、完美校园电费提醒、住理生活洗浴与自助洗衣的校园生活应用",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6F8",
+  "theme_color": "#1D5696"
+}

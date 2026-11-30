@@ -1,0 +1,314 @@
+:root {
+  --bg-page: #f5f6f8;
+  --bg-card: #ffffff;
+  --bg-muted: #eef1f5;
+  --bg-pill-active: #e3efe7;
+  --bg-icon-soft: #eef4fb;
+  --primary: #1d5696;
+  --primary-hover: #17467b;
+  --primary-soft: #e6f0fa;
+  --danger: #d94343;
+  --danger-soft: #fdecec;
+  --success: #2a7b4f;
+  --text-main: #181c24;
+  --text-secondary: #687382;
+  --text-muted: #98a2b3;
+  --border-light: #eaedf2;
+  --radius-card: 22px;
+  --radius-btn: 14px;
+  --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.04);
+  --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #e9edf3;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* 移动端容器：桌面端居中展示为手机画框，移动端全屏 */
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background: var(--bg-page);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+}
+
+.page-content {
+  flex: 1;
+  padding: 18px 16px 104px;
+  overflow-y: auto;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 4px 0 16px;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.card + .card {
+  margin-top: 14px;
+}
+
+.section-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 18px 4px 10px;
+  font-weight: 500;
+}
+
+.primary-btn {
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 14px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.primary-btn:active {
+  transform: scale(0.985);
+  background: var(--primary-hover);
+}
+
+.primary-btn.danger {
+  background: var(--danger);
+}
+
+.secondary-btn {
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-main);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.secondary-btn:active {
+  background: var(--bg-muted);
+}
+
+.icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--bg-icon-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 顶部三段式分段切换器 */
+.segmented-control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #ebedf1;
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+
+.segmented-item {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 9px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.segmented-item.active {
+  background: #ffffff;
+  color: var(--text-main);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* 底部悬浮胶囊导航 */
+.bottom-nav-wrap {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 398px;
+  z-index: 50;
+}
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 999px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  box-shadow: var(--shadow-float);
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 10px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.nav-item.active {
+  background: var(--bg-pill-active);
+  color: var(--success);
+}
+
+/* 通用表单输入框 */
+.input-field {
+  width: 100%;
+  border: 1px solid var(--border-light);
+  background: #f8f9fb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.input-field:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+/* 底部弹窗 / Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px 28px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.18s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Toast 提示 */
+.toast-banner {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 380px;
+  width: calc(100% - 36px);
+  background: #181c24;
+  color: #ffffff;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+  z-index: 200;
+  text-align: center;
+}
+
+/* 课表颜色块 */
+.course-pink {
+  background: #f9d8dd;
+  color: #7a1f32;
+}
+.course-blue {
+  background: #d3dff7;
+  color: #1f3b7a;
+}
+.course-green {
+  background: #d8f1cc;
+  color: #215729;
+}
+.course-purple {
+  background: #e6d7f9;
+  color: #4f257a;
+}
+.course-yellow {
+  background: #f8ebc0;
+  color: #704b0e;
+}
+.course-cyan {
+  background: #cdecf2;
+  color: #155163;
+}
