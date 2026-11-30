@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "apkUrl": "https://gh-proxy.com/https://github.com/lunalens-maker/campus-life-app/releases/download/latest/app-debug.apk",
-  "notes": "修复真实课表解析，并一次同步全学期周次；切周不再弹出工院页面",
-  "updatedAt": "2026-11-30T08:00:00Z"
+  "notes": "修复课表同步并统一 OTA 签名；全学期课表本地切周",
+  "updatedAt": "2026-11-30T09:30:00Z"
 }

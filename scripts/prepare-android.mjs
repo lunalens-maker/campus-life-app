@@ -47,6 +47,32 @@ const appGradlePath = resolve(root, 'android/app/build.gradle');
 let appGradle = await readFile(appGradlePath, 'utf8');
 appGradle = appGradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
 appGradle = appGradle.replace(/versionName\s+"[^"]+"/, `versionName "${packageJson.version}"`);
+
+// Bind debug builds to the repository's stable key explicitly. Copying the key
+// into ~/.android alone is not reliable across CI runner HOME configurations.
+if (!appGradle.includes('storeFile rootProject.file("../android-signing/debug.keystore")')) {
+  appGradle = appGradle.replace(
+    /android\s*\{/,
+    `android {
+    signingConfigs {
+        debug {
+            storeFile rootProject.file("../android-signing/debug.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }`
+  );
+}
+if (!/buildTypes\s*\{[\s\S]*?debug\s*\{[\s\S]*?signingConfig\s+signingConfigs\.debug/.test(appGradle)) {
+  appGradle = appGradle.replace(
+    /buildTypes\s*\{/,
+    `buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }`
+  );
+}
 await writeFile(appGradlePath, appGradle, 'utf8');
 
 console.log(`Android sources prepared for version ${packageJson.version} (versionCode ${versionCode}).`);
