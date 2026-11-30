@@ -271,7 +271,7 @@ body {
 /* Toast 提示 */
 .toast-banner {
   position: fixed;
-  top: 18px;
+  top: max(36px, env(safe-area-inset-top, 36px));
   left: 50%;
   transform: translateX(-50%);
   max-width: 380px;

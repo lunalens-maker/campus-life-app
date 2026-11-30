@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const OTA_VERSION_URL =
   'https://github.com/lunalens-maker/campus-life-app/releases/download/latest/version.json';
 

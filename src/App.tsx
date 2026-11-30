@@ -119,7 +119,12 @@ export const App: React.FC = () => {
       }));
       showToast(`已同步学校数据：${nextGrades.length} 门成绩、${nextCourses.length} 门课程`);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : '学校账号连接失败');
+      const msg = error instanceof Error ? error.message : '学校账号连接失败';
+      if (msg.includes('not implemented')) {
+        showToast('当前版本使用演示数据模式，如需同步真实教务请先配置抓包接口');
+      } else {
+        showToast(msg);
+      }
     } finally {
       setAcademicSyncing(false);
     }
