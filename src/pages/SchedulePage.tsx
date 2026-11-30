@@ -84,58 +84,6 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
 
   return (
     <div className="page-content">
-      {/* 顶部作业/调课提醒卡片 */}
-      {activeAlert && (
-        <div
-          className="card"
-          onClick={handleCycleAlert}
-          style={{
-            padding: '14px 16px',
-            marginBottom: 14,
-            cursor: 'pointer',
-            position: 'relative',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: '#D94343',
-                background: '#FDECEC',
-                border: '1px solid #F7CACA',
-                borderRadius: 6,
-                padding: '2px 7px',
-              }}
-            >
-              {activeAlert.tag}
-            </span>
-            <span style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 600 }}>
-              {activeAlert.courseName}
-            </span>
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-main)', marginBottom: 10 }}>
-            {activeAlert.title}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span
-              style={{
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                background: '#F1F3F6',
-                padding: '3px 10px',
-                borderRadius: 999,
-              }}
-            >
-              {activeAlert.badgeText}
-            </span>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              点击切换下一条 ({alertIndex + 1}/{alerts.length}) ↑
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* 周次标题栏 */}
       <div
         style={{
