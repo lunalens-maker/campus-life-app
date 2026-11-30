@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.0.7';
 const OTA_VERSION_URLS = [
   'https://fastly.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
   'https://gcore.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
