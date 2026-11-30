@@ -23,7 +23,7 @@ export function getTodayDateString(): string {
 
 export interface GradeSummary {
   weightedAverage: number;
-  averageGpa: number;
+  averageGpa: number | null;
   totalCredits: number;
   passedCount: number;
   totalCount: number;
@@ -33,7 +33,7 @@ export function calculateGradeSummary(grades: GradeItem[]): GradeSummary {
   if (grades.length === 0) {
     return {
       weightedAverage: 0,
-      averageGpa: 0,
+      averageGpa: null,
       totalCredits: 0,
       passedCount: 0,
       totalCount: 0,
@@ -41,12 +41,14 @@ export function calculateGradeSummary(grades: GradeItem[]): GradeSummary {
   }
   const totalCredits = grades.reduce((sum, g) => sum + g.credit, 0);
   const weightedScoreSum = grades.reduce((sum, g) => sum + g.numericScore * g.credit, 0);
-  const weightedGpaSum = grades.reduce((sum, g) => sum + g.gpa * g.credit, 0);
+  const gpaGrades = grades.filter((g) => g.gpa !== null);
+  const gpaCredits = gpaGrades.reduce((sum, g) => sum + g.credit, 0);
+  const weightedGpaSum = gpaGrades.reduce((sum, g) => sum + (g.gpa ?? 0) * g.credit, 0);
   const passedCount = grades.filter((g) => g.passed).length;
 
   return {
     weightedAverage: totalCredits > 0 ? Number((weightedScoreSum / totalCredits).toFixed(2)) : 0,
-    averageGpa: totalCredits > 0 ? Number((weightedGpaSum / totalCredits).toFixed(2)) : 0,
+    averageGpa: gpaCredits > 0 ? Number((weightedGpaSum / gpaCredits).toFixed(2)) : null,
     totalCredits: Number(totalCredits.toFixed(1)),
     passedCount,
     totalCount: grades.length,
@@ -165,7 +167,7 @@ export function exportGradesToPrintPdf(
         <td>${g.courseName}</td>
         <td>${g.type}</td>
         <td>${g.credit.toFixed(1)}</td>
-        <td>${g.gpa.toFixed(2)}</td>
+        <td>${g.gpa === null ? '—' : g.gpa.toFixed(2)}</td>
         <td>${g.teacher}</td>
         <td style="font-weight:700;color:#1D5696;">${g.score}</td>
         <td>${g.level}</td>
@@ -195,7 +197,7 @@ export function exportGradesToPrintPdf(
     <div class="meta">姓名：${studentName} ｜ 学号：${studentId} ｜ 导出时间：${formatNow()}</div>
     <div class="summary">
       <div><span>加权均分</span><strong>${summary.weightedAverage.toFixed(2)}</strong></div>
-      <div><span>平均绩点</span><strong>${summary.averageGpa.toFixed(2)}</strong></div>
+      <div><span>平均绩点</span><strong>${summary.averageGpa === null ? '—' : summary.averageGpa.toFixed(2)}</strong></div>
       <div><span>总学分</span><strong>${summary.totalCredits.toFixed(1)}</strong></div>
       <div><span>通过门数</span><strong>${summary.passedCount}/${summary.totalCount}</strong></div>
     </div>

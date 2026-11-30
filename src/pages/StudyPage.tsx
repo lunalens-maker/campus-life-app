@@ -164,7 +164,7 @@ export const StudyPage: React.FC<StudyPageProps> = ({
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>加权均分</div>
           </div>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800 }}>{summary.averageGpa.toFixed(2)}</div>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{summary.averageGpa === null ? '—' : summary.averageGpa.toFixed(2)}</div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>平均绩点</div>
           </div>
           <div>
@@ -205,7 +205,7 @@ export const StudyPage: React.FC<StudyPageProps> = ({
                 <div>
                   <div style={{ fontSize: 16, fontWeight: 700 }}>{g.courseName}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-                    {g.type} · {g.credit.toFixed(1)} 学分 · 绩点 {g.gpa.toFixed(2)} · {g.teacher}
+                    {g.type} · {g.credit.toFixed(1)} 学分 · 绩点 {g.gpa === null ? '—' : g.gpa.toFixed(2)} · {g.teacher}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 600, marginTop: 6 }}>
                     {g.level}
@@ -239,7 +239,7 @@ export const StudyPage: React.FC<StudyPageProps> = ({
             <div style={{ width: `${progress}%`, height: '100%', background: 'var(--primary)', borderRadius: 99 }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--text-secondary)' }}>
-            <span>累计平均绩点：{allSummary.averageGpa.toFixed(2)}</span>
+            <span>累计平均绩点：{allSummary.averageGpa === null ? '—' : allSummary.averageGpa.toFixed(2)}</span>
             <span>已通过 {allSummary.passedCount} 门课程</span>
           </div>
         </div>

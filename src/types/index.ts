@@ -44,7 +44,7 @@ export interface GradeItem {
   courseName: string;
   type: '考试' | '实验' | '考查';
   credit: number;
-  gpa: number;
+  gpa: number | null;
   teacher: string;
   score: string; // e.g. '92' or '优秀'
   numericScore: number; // for weighted average calculation

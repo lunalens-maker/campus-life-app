@@ -43,7 +43,7 @@ export const INITIAL_BINDINGS: PlatformBinding = {
     studentName: '示例同学',
     college: '计算机科学与技术学院',
     lastSyncAt: '2026-11-27 14:33',
-    baseUrl: 'https://jw.example-edu.cn',
+    baseUrl: 'https://jw.jxvcie.edu.cn:17230',
   },
   wanmei: {
     bound: true,

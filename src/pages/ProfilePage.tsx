@@ -19,6 +19,8 @@ interface ProfilePageProps {
   onRestartOnboarding: () => void;
   onResetAllData: () => void;
   onToast: (msg: string) => void;
+  onSyncAcademicData: () => void;
+  academicSyncing: boolean;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
@@ -29,6 +31,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onRestartOnboarding,
   onResetAllData,
   onToast,
+  onSyncAcademicData,
+  academicSyncing,
 }) => {
   const [izhgxUrl, setIzhgxUrl] = useState(bindings.izhgx.baseUrl);
   const [wanmeiUrl, setWanmeiUrl] = useState(bindings.wanmei.baseUrl);
@@ -126,6 +130,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             切换为{preferences.dataMode === 'demo' ? '真实' : '演示'}
           </button>
         </div>
+
+        <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          首次连接会打开学校官方统一认证页；登录后自动同步成绩和课表，账号密码由学校页面处理。
+        </div>
+        <button
+          type="button"
+          className="primary-btn"
+          disabled={academicSyncing}
+          onClick={() => onSyncAcademicData()}
+          style={{ opacity: academicSyncing ? 0.7 : 1 }}
+        >
+          <GraduationCap size={18} />
+          <span>{academicSyncing ? '正在连接并同步…' : '学校登录并同步成绩、课表'}</span>
+        </button>
 
         <div>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>i智慧工院 Base URL</div>

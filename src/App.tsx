@@ -28,6 +28,8 @@ import {
 } from './data/mockData';
 import { formatNow, getTodayDateString, loadFromStorage, saveToStorage } from './utils/helpers';
 import { wanmeiAdapter } from './adapters/wanmeiAdapter';
+import { izhgxAdapter } from './adapters/izhgxAdapter';
+import { syncAcademicData } from './adapters/campusAcademic';
 import { BottomNav } from './components/BottomNav';
 import { OnboardingFlow } from './components/OnboardingFlow';
 import { SchedulePage } from './pages/SchedulePage';
@@ -39,6 +41,7 @@ const STORAGE_KEYS = {
   prefs: 'campus_app_prefs_v1',
   bindings: 'campus_app_bindings_v1',
   courses: 'campus_app_courses_v1',
+  grades: 'campus_app_grades_v1',
   electricity: 'campus_app_electricity_v1',
   water: 'campus_app_water_v1',
   laundryOrders: 'campus_app_laundry_orders_v1',
@@ -57,7 +60,10 @@ export const App: React.FC = () => {
   const [courses, setCourses] = useState<CourseItem[]>(() =>
     loadFromStorage(STORAGE_KEYS.courses, MOCK_COURSES)
   );
-  const [grades, setGrades] = useState<GradeItem[]>(MOCK_GRADES);
+  const [grades, setGrades] = useState<GradeItem[]>(() =>
+    loadFromStorage(STORAGE_KEYS.grades, MOCK_GRADES)
+  );
+  const [academicSyncing, setAcademicSyncing] = useState(false);
   const [notices, setNotices] = useState<NoticeItem[]>(MOCK_NOTICES);
   const [electives, setElectives] = useState<ElectiveCourse[]>(MOCK_ELECTIVES);
   const [electricity, setElectricity] = useState<DormElectricity[]>(() =>
@@ -75,12 +81,48 @@ export const App: React.FC = () => {
   useEffect(() => saveToStorage(STORAGE_KEYS.prefs, preferences), [preferences]);
   useEffect(() => saveToStorage(STORAGE_KEYS.bindings, bindings), [bindings]);
   useEffect(() => saveToStorage(STORAGE_KEYS.courses, courses), [courses]);
+  useEffect(() => saveToStorage(STORAGE_KEYS.grades, grades), [grades]);
   useEffect(() => saveToStorage(STORAGE_KEYS.electricity, electricity), [electricity]);
   useEffect(() => saveToStorage(STORAGE_KEYS.water, waterDevices), [waterDevices]);
   useEffect(() => saveToStorage(STORAGE_KEYS.laundryOrders, laundryOrders), [laundryOrders]);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
+  };
+
+  const handleSyncAcademicData = async (week?: number) => {
+    if (academicSyncing) return;
+    setAcademicSyncing(true);
+    try {
+      const data = await syncAcademicData(week);
+      const nextGrades = izhgxAdapter.normalizeGrades(data.grades, data.semesterLabel);
+      const nextCourses = izhgxAdapter.normalizeCourses(data.courses, data.week);
+      setGrades(nextGrades);
+      setCourses(nextCourses);
+      setBindings((previous) => ({
+        ...previous,
+        izhgx: {
+          ...previous.izhgx,
+          bound: true,
+          studentId: data.studentId || previous.izhgx.studentId,
+          studentName: data.studentName || previous.izhgx.studentName,
+          college: data.college || previous.izhgx.college,
+          lastSyncAt: formatNow(),
+          baseUrl: 'https://jw.jxvcie.edu.cn:17230',
+        },
+      }));
+      setPreferences((previous) => ({
+        ...previous,
+        dataMode: 'live',
+        currentWeek: data.week,
+        semesterLabel: data.semesterLabel || previous.semesterLabel,
+      }));
+      showToast(`已同步学校数据：${nextGrades.length} 门成绩、${nextCourses.length} 门课程`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : '学校账号连接失败');
+    } finally {
+      setAcademicSyncing(false);
+    }
   };
 
   useEffect(() => {
@@ -156,6 +198,7 @@ export const App: React.FC = () => {
     setPreferences({ ...INITIAL_PREFERENCES, onboardingCompleted: true });
     setBindings(INITIAL_BINDINGS);
     setCourses(MOCK_COURSES);
+    setGrades(MOCK_GRADES);
     setElectricity(MOCK_ELECTRICITY);
     setWaterDevices(MOCK_WATER_DEVICES);
     setLaundryOrders(MOCK_LAUNDRY_ORDERS);
@@ -188,7 +231,10 @@ export const App: React.FC = () => {
           alerts={MOCK_ALERTS}
           currentWeek={preferences.currentWeek}
           semesterLabel={preferences.semesterLabel}
-          onChangeWeek={(w) => setPreferences((prev) => ({ ...prev, currentWeek: w }))}
+          onChangeWeek={(w) => {
+            setPreferences((prev) => ({ ...prev, currentWeek: w }));
+            if (preferences.dataMode === 'live') void handleSyncAcademicData(w);
+          }}
           onAddCourse={(c) => setCourses((prev) => [...prev, c])}
           onDeleteCourse={(id) => setCourses((prev) => prev.filter((c) => c.id !== id))}
           onToast={showToast}
@@ -240,7 +286,10 @@ export const App: React.FC = () => {
           onMarkNoticeRead={(id) =>
             setNotices((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)))
           }
-          onRefreshGrades={() => setGrades([...MOCK_GRADES])}
+          onRefreshGrades={() => {
+            if (preferences.dataMode === 'live') void handleSyncAcademicData();
+            else setGrades([...MOCK_GRADES]);
+          }}
           onToast={showToast}
         />
       )}
@@ -256,6 +305,8 @@ export const App: React.FC = () => {
           }
           onResetAllData={handleResetAllData}
           onToast={showToast}
+          onSyncAcademicData={handleSyncAcademicData}
+          academicSyncing={academicSyncing}
         />
       )}
 

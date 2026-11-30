@@ -49,7 +49,9 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
   const [newEnd, setNewEnd] = useState(2);
 
   const activeAlert = alerts[alertIndex % alerts.length];
-  const weekCourses = courses.filter((c) => c.weeks.includes(currentWeek));
+  const weekCourses = courses.filter(
+    (c) => c.weeks.includes(currentWeek) && c.name && c.name.trim().length > 0
+  );
 
   const handleCycleAlert = () => {
     setAlertIndex((prev) => (prev + 1) % alerts.length);

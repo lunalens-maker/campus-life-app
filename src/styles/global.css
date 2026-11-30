@@ -55,7 +55,7 @@ body {
 
 .page-content {
   flex: 1;
-  padding: 18px 16px 104px;
+  padding: max(28px, env(safe-area-inset-top, 28px)) 16px calc(104px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
 
