@@ -12,9 +12,14 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.5';
-const OTA_VERSION_URL =
-  'https://cdn.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json';
+const APP_VERSION = '1.0.6';
+const OTA_VERSION_URLS = [
+  'https://fastly.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
+  'https://gcore.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
+  'https://cdn.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json',
+];
+const FALLBACK_APK_URL =
+  'https://gh-proxy.com/https://github.com/lunalens-maker/campus-life-app/releases/download/latest/app-debug.apk';
 
 interface ProfilePageProps {
   bindings: PlatformBinding;
@@ -184,18 +189,28 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           style={{ width: '100%', justifyContent: 'center', padding: '11px 12px', color: '#1D5696' }}
           onClick={async () => {
             onToast('正在检查新版本...');
-            try {
-              const resp = await fetch(`${OTA_VERSION_URL}?t=${Date.now()}`);
-              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-              const info = (await resp.json()) as { version: string; apkUrl: string; notes?: string };
-              if (info.version && info.version !== APP_VERSION) {
-                onToast(`发现新版本 v${info.version}，正在打开下载...`);
-                window.open(info.apkUrl, '_blank');
-              } else {
-                onToast(`当前已是最新版本 (v${APP_VERSION})`);
+            let info: { version: string; apkUrl: string; notes?: string } | null = null;
+            for (const url of OTA_VERSION_URLS) {
+              try {
+                const resp = await fetch(`${url}?t=${Date.now()}`);
+                if (resp.ok) {
+                  info = (await resp.json()) as { version: string; apkUrl: string; notes?: string };
+                  break;
+                }
+              } catch {
+                // try next mirror
               }
-            } catch {
-              onToast('检查更新失败，请确认网络或前往 GitHub Releases 查看');
+            }
+            if (!info) {
+              onToast('国内镜像超时，正在为你打开浏览器下载最新包...');
+              window.open(FALLBACK_APK_URL, '_blank');
+              return;
+            }
+            if (info.version && info.version !== APP_VERSION) {
+              onToast(`发现新版本 v${info.version}，正在打开下载...`);
+              window.open(info.apkUrl || FALLBACK_APK_URL, '_blank');
+            } else {
+              onToast(`当前已是最新版本 (v${APP_VERSION})`);
             }
           }}
         >

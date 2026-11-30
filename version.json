@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "apkUrl": "https://gh-proxy.com/https://github.com/lunalens-maker/campus-life-app/releases/download/latest/app-debug.apk",
   "notes": "支持国内直连 OTA 检查更新",
   "updatedAt": "2026-11-30T13:21:30Z"
