@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const OTA_VERSION_URL =
-  'https://github.com/lunalens-maker/campus-life-app/releases/download/latest/version.json';
+  'https://cdn.jsdelivr.net/gh/lunalens-maker/campus-life-app@main/version.json';
 
 interface ProfilePageProps {
   bindings: PlatformBinding;
