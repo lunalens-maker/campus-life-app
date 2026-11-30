@@ -7,6 +7,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -50,8 +53,33 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Generate version.json for OTA
+        run: |
+          APP_VER=$(node -p "require('./package.json').version")
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          cat <<EOF > version.json
+          {
+            "version": "$APP_VER",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/latest/app-debug.apk",
+            "notes": "$COMMIT_MSG",
+            "updatedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: campus-life-app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish to GitHub Releases (OTA)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Release
+          body: "最新自动构建版本，支持应用内检查更新与固定签名覆盖安装。"
+          prerelease: false
+          make_latest: true
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            version.json

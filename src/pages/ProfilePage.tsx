@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Database,
+  Download,
   Droplets,
   GraduationCap,
   RotateCcw,
@@ -10,6 +11,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
+
+const APP_VERSION = '1.0.2';
+const OTA_VERSION_URL =
+  'https://github.com/lunalens-maker/campus-life-app/releases/download/latest/version.json';
 
 interface ProfilePageProps {
   bindings: PlatformBinding;
@@ -189,6 +194,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             <span>重置本地数据</span>
           </button>
         </div>
+        <button
+          type="button"
+          className="secondary-btn"
+          style={{ width: '100%', justifyContent: 'center', padding: '11px 12px', color: '#1D5696' }}
+          onClick={async () => {
+            onToast('正在检查新版本...');
+            try {
+              const resp = await fetch(`${OTA_VERSION_URL}?t=${Date.now()}`);
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              const info = (await resp.json()) as { version: string; apkUrl: string; notes?: string };
+              if (info.version && info.version !== APP_VERSION) {
+                onToast(`发现新版本 v${info.version}，正在打开下载...`);
+                window.open(info.apkUrl, '_blank');
+              } else {
+                onToast(`当前已是最新版本 (v${APP_VERSION})`);
+              }
+            } catch {
+              onToast('检查更新失败，请确认网络或前往 GitHub Releases 查看');
+            }
+          }}
+        >
+          <Download size={15} />
+          <span>检查应用更新（当前 v{APP_VERSION}）</span>
+        </button>
       </div>
     </div>
   );
