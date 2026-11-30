@@ -8,18 +8,18 @@ export interface RawAcademicSyncResult {
   semesterId: string;
   week: number;
   grades: Array<Record<string, unknown>>;
-  courses: Array<Record<string, unknown>>;
+  courses: unknown;
 }
 
 interface CampusAcademicPlugin {
-  syncAcademicData(options?: { week?: number }): Promise<RawAcademicSyncResult>;
+  syncAcademicData(): Promise<RawAcademicSyncResult>;
 }
 
 const nativeAcademic = registerPlugin<CampusAcademicPlugin>('CampusAcademic');
 
-export async function syncAcademicData(week?: number): Promise<RawAcademicSyncResult> {
+export async function syncAcademicData(): Promise<RawAcademicSyncResult> {
   if (!Capacitor.isNativePlatform()) {
     throw new Error('请在安卓校园助手 App 中连接学校账号');
   }
-  return nativeAcademic.syncAcademicData(week ? { week } : undefined);
+  return nativeAcademic.syncAcademicData();
 }

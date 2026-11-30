@@ -105,33 +105,84 @@ const mapGrade = (row: RawGrade, index: number, semester: string): GradeItem => 
 
 const palette: CourseItem['color'][] = ['blue', 'green', 'purple', 'pink', 'yellow', 'cyan'];
 
-const mapCourse = (row: RawCourse, index: number): CourseItem | null => {
-  const day = asNumber(first(row, ['dayOfWeek', 'weekday', 'weekDay', 'xqj', 'day']));
-  const start = asNumber(first(row, ['time', 'startSection', 'startNode', 'start', 'ksjc', 'sectionStart']));
-  const end = asNumber(first(row, ['endSection', 'endNode', 'end', 'jsjc', 'sectionEnd']), start);
+const mapCourse = (
+  row: RawCourse,
+  index: number,
+  sectionById: Map<string, number>,
+): CourseItem | null => {
+  const rawDay = first(row, [
+    'dayOfWeek', 'weekday', 'weekDay', 'xqj', 'day', 'dayNum', 'weekDayNum',
+    'courseDay', 'weekdayName', 'xqjmc', 'weekDayName',
+  ]);
+  const dayText = String(rawDay ?? '').trim();
+  const chineseDay = dayText.match(/(?:星期|周)([一二三四五六日天])/);
+  const day = chineseDay
+    ? ({ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 日: 7, 天: 7 } as Record<string, number>)[chineseDay[1]]
+    : (asNumber(rawDay) === 0 && /日|天/.test(dayText) ? 7 : asNumber(rawDay));
+  const resolveSection = (directKeys: string[], idKeys: string[], fallback = 0): number => {
+    const direct = asNumber(first(row, directKeys), Number.NaN);
+    if (Number.isFinite(direct) && direct > 0) return direct;
+    const timeId = first(row, idKeys);
+    return sectionById.get(String(timeId ?? '')) ?? fallback;
+  };
+  const start = resolveSection(
+    ['startSection', 'startNode', 'sectionStart', 'ksjc', 'startJc', 'startSectionNo', 'courseStartSection'],
+    ['startTimeId', 'startId', 'startTime', 'startTimePk', 'beginTimeId'],
+  );
+  const end = resolveSection(
+    ['endSection', 'endNode', 'sectionEnd', 'jsjc', 'endJc', 'endSectionNo', 'courseEndSection'],
+    ['endTimeId', 'endId', 'endTime', 'endTimePk', 'finishTimeId'],
+    start,
+  );
   if (day < 1 || day > 7 || start < 1 || start > 20) return null;
 
-  // The verified schedule response is week-scoped. Its "weeks" value identifies
-  // the queried week, while each row describes one class period.
+  const queriedWeek = asNumber(row.__queriedWeek, 0);
   const rawWeeks = first(row, ['weeks', 'weekList', 'teachingWeeks', 'zcd', 'week']);
-  const weeks = Array.isArray(rawWeeks)
-    ? rawWeeks.map((w) => asNumber(w)).filter((w) => w > 0)
-    : String(rawWeeks ?? '')
-        .split(/[,，\s]+/)
-        .map((w) => asNumber(w))
-        .filter((w) => w > 0);
+  let weeks: number[] = [];
+  if (queriedWeek > 0) {
+    weeks = [queriedWeek];
+  } else if (Array.isArray(rawWeeks)) {
+    weeks = rawWeeks.map((w) => asNumber(w)).filter((w) => w > 0 && w <= 30);
+  } else {
+    const text = String(rawWeeks ?? '').replace(/周/g, '');
+    const range = text.match(/^\s*(\d+)\s*[-~至]\s*(\d+)\s*$/);
+    if (range) {
+      const from = Number(range[1]);
+      const to = Number(range[2]);
+      if (from > 0 && to >= from && to <= 30) {
+        weeks = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+      }
+    } else {
+      weeks = text.split(/[,，、;；\s]+/).map((w) => asNumber(w)).filter((w) => w > 0 && w <= 30);
+    }
+  }
+
+  const name = String(first(row, [
+    'courseName', 'teachingClassName', 'courseTitle', 'course', 'kcmc', 'kcMc', 'name', '课程名称',
+  ]) ?? '未命名课程');
+  const teacher = String(first(row, [
+    'teacherName', 'teacherNames', 'teacher', 'jsxm', 'skjs', 'instructorName', '任课教师',
+  ]) ?? '—');
+  const location = String(first(row, [
+    'classroomName', 'classroom', 'classRoom', 'classroomLocation', 'roomName',
+    'location', '教室', 'jxcdmc', 'jxcdmcName',
+  ]) ?? '—');
+  const baseId = String(first(row, [
+    'courseCode', 'teachingClassCode', 'id', 'courseId', 'kcid', 'teachingClassId',
+  ]) ?? `course-${index}`);
+  const endSection = Math.max(start, end);
 
   return {
-    id: String(first(row, ['courseCode', 'teachingClassCode', 'id', 'courseId', 'kcid']) ?? `course-${index}`),
-    name: String(first(row, ['courseName', 'course', 'kcmc', 'name']) ?? '未命名课程'),
-    teacher: String(first(row, ['teacherName', 'jsxm', 'teacher']) ?? '—'),
-    location: String(first(row, ['classroomName', 'classroom', 'location', '教室', 'jxcdmc']) ?? '—'),
+    id: `${baseId}-d${day}-s${start}-e${endSection}`,
+    name,
+    teacher,
+    location,
     dayOfWeek: day,
     startSection: start,
-    endSection: Math.max(start, end),
-    weeks,
+    endSection,
+    weeks: Array.from(new Set(weeks)).sort((a, b) => a - b),
     color: palette[index % palette.length],
-    credit: asNumber(first(row, ['credit', 'courseCredit', 'xf'])),
+    credit: asNumber(first(row, ['credit', 'courseCredit', 'xf', 'credits'])),
   };
 };
 
@@ -142,17 +193,47 @@ export class IzhgxAdapter {
   }
 
   normalizeCourses(rows: unknown, currentWeek: number): CourseItem[] {
-    const mapped = unwrapList(rows, ['course', 'list', 'rows', 'records'])
+    const root = asRecord(rows);
+    const rawCourseRows = root.course ?? root.courses ?? root.list ?? rows;
+    const courseRows = unwrapList(rawCourseRows, ['course', 'courses', 'list', 'rows', 'records']);
+    const timeRows = unwrapList(root.time ?? root.timeList ?? root.sectionList, []);
+    const sectionById = new Map<string, number>();
+    for (const time of timeRows) {
+      const id = first(time, ['id', 'timeId', 'jcsjId', 'timePk', 'pk']);
+      const section = asNumber(first(time, [
+        'section', 'node', 'jcsj', 'jcdm', 'sort', 'timeNumber', 'sectionNum', 'sectionNo',
+      ]));
+      if (id !== undefined && section > 0) sectionById.set(String(id), section);
+    }
+
+    const mapped = courseRows
       .map((row, index) => {
-        const item = mapCourse(row, index);
+        const item = mapCourse(row, index, sectionById);
         if (item && item.weeks.length === 0 && currentWeek > 0) item.weeks = [currentWeek];
         return item;
       })
-      .filter((course): course is CourseItem => Boolean(course))
-      .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startSection - b.startSection);
+      .filter((course): course is CourseItem => Boolean(course));
 
-    const merged: CourseItem[] = [];
+    // Weekly queries can return the same meeting once for every week. Combine those
+    // duplicates and retain the exact weeks in which the school returned the meeting.
+    const byMeeting = new Map<string, CourseItem>();
     for (const course of mapped) {
+      const key = [
+        course.name, course.teacher, course.location, course.dayOfWeek,
+        course.startSection, course.endSection,
+      ].join('|');
+      const existing = byMeeting.get(key);
+      if (existing) {
+        existing.weeks = Array.from(new Set([...existing.weeks, ...course.weeks])).sort((a, b) => a - b);
+      } else {
+        byMeeting.set(key, { ...course });
+      }
+    }
+
+    const unique = Array.from(byMeeting.values())
+      .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startSection - b.startSection || a.endSection - b.endSection);
+    const merged: CourseItem[] = [];
+    for (const course of unique) {
       const previous = merged[merged.length - 1];
       const sameClass = previous
         && previous.dayOfWeek === course.dayOfWeek
@@ -229,7 +310,7 @@ export class IzhgxAdapter {
           normalized.startSection = sectionById.get(startId);
           normalized.endSection = sectionById.get(endId);
         }
-        return mapCourse(normalized, index);
+        return mapCourse(normalized, index, sectionById);
       })
       .filter((course): course is CourseItem => Boolean(course));
   }

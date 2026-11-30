@@ -90,11 +90,11 @@ export const App: React.FC = () => {
     setToastMsg(msg);
   };
 
-  const handleSyncAcademicData = async (week?: number) => {
+  const handleSyncAcademicData = async () => {
     if (academicSyncing) return;
     setAcademicSyncing(true);
     try {
-      const data = await syncAcademicData(week);
+      const data = await syncAcademicData();
       const nextGrades = izhgxAdapter.normalizeGrades(data.grades, data.semesterLabel);
       const nextCourses = izhgxAdapter.normalizeCourses(data.courses, data.week);
       setGrades(nextGrades);
@@ -237,8 +237,8 @@ export const App: React.FC = () => {
           currentWeek={preferences.currentWeek}
           semesterLabel={preferences.semesterLabel}
           onChangeWeek={(w) => {
+            // Live timetable is synchronized by semester once; week switching is local only.
             setPreferences((prev) => ({ ...prev, currentWeek: w }));
-            if (preferences.dataMode === 'live') void handleSyncAcademicData(w);
           }}
           onAddCourse={(c) => setCourses((prev) => [...prev, c])}
           onDeleteCourse={(id) => setCourses((prev) => prev.filter((c) => c.id !== id))}

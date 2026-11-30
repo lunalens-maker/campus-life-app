@@ -37,16 +37,12 @@ public class CampusAcademicPlugin extends Plugin {
     private WebView webView;
     private PluginCall pendingCall;
     private boolean resultSent = false;
-    private int requestedWeek = -1;
-
     @PluginMethod
     public void syncAcademicData(PluginCall call) {
         if (pendingCall != null) {
             call.reject("教务同步正在进行中");
             return;
         }
-        Integer weekArg = call.getInt("week");
-        requestedWeek = weekArg == null ? -1 : weekArg;
         pendingCall = call;
         resultSent = false;
         getActivity().runOnUiThread(this::showSchoolLogin);
@@ -104,7 +100,7 @@ public class CampusAcademicPlugin extends Plugin {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 if (url != null && url.startsWith(SCHOOL_BASE + "/")) {
-                    view.evaluateJavascript(buildSyncScript(requestedWeek), null);
+                    view.evaluateJavascript(buildSyncScript(), null);
                 }
             }
 
@@ -160,8 +156,7 @@ public class CampusAcademicPlugin extends Plugin {
         webView.loadUrl(START_URL);
     }
 
-    private String buildSyncScript(int requestedWeek) {
-        String weekExpression = requestedWeek > 0 ? String.valueOf(requestedWeek) : "Number((weekRow&&weekRow.code)||1)";
+    private String buildSyncScript() {
         return "(async function(){"
                 + "try{"
                 + "if(window.__campusSyncStarted)return;window.__campusSyncStarted=true;"
@@ -182,16 +177,24 @@ public class CampusAcademicPlugin extends Plugin {
                 + "if(!sem)throw new Error('学校没有返回学期信息');"
                 + "const weekReply=await get('/api/baseInfo/mobile/common/queryCurrentSemesterWeekList');"
                 + "const weekRows=Array.isArray(weekReply.data)?weekReply.data:[];"
-                + "const weekRow=weekRows.find(x=>String(x.flag)==='1')||weekRows[0];"
-                + "const week=" + weekExpression + ";"
+                + "const weekCodes=Array.from(new Set(weekRows.map(x=>Number(x.code||x.week||x.weekNum)).filter(x=>Number.isFinite(x)&&x>0&&x<=30))).sort((a,b)=>a-b);"
+                + "if(!weekCodes.length)throw new Error('学校没有返回有效周次');"
+                + "const weekRow=weekRows.find(x=>String(x.flag)==='1')||weekRows.find(x=>Number(x.code||x.week||x.weekNum)===weekCodes[0]);"
+                + "const week=Number(weekRow&& (weekRow.code||weekRow.week||weekRow.weekNum))||weekCodes[0];"
                 + "const academicYearSemester=String(sem.academicYearPk)+'-'+String(sem.semesterCode);"
                 + "const studentId=String(user.userId||user.userNumber||'');"
                 + "const allGrades=[];"
                 + "for(const gradeSem of semReply.data){try{const sr=await post('/api/score/mobile/scoremange/query',{semesterId:String(gradeSem.semesterId),studentId:studentId});"
                 + "if(String(sr.code)==='200'){for(const row of ((sr.data&&sr.data.scoreList)||[])){allGrades.push(Object.assign({},row,{semesterLabel:String(gradeSem.semesterName||'')}));}}}catch(e){}}"
-                + "const courseReply=await post('/api/arrange/mobile/courseSchedule/courseSchedule',{academicYearSemester:academicYearSemester,userId:String(user.userId||''),userType:String(user.userType||''),weeks:[week]});"
-                + "if(String(courseReply.code)!=='200')throw new Error('读取课表失败');"
-                + "const payload={studentName:String(user.name||''),studentId:String(user.userNumber||user.userId||''),college:String(user.departmentName||''),semesterLabel:String(sem.semesterName||''),semesterId:String(sem.semesterId||''),week:week,grades:allGrades,courses:(courseReply.data&&courseReply.data.course)||[]};"
+                + "const allCourses=[],timeRows=[];"
+                + "for(const queryWeek of weekCodes){"
+                + "const cr=await post('/api/arrange/mobile/courseSchedule/courseSchedule',{academicYearSemester:academicYearSemester,userId:String(user.userId||''),userType:String(user.userType||''),weeks:[queryWeek]});"
+                + "if(String(cr.code)!=='200')throw new Error('读取第 '+queryWeek+' 周课表失败');"
+                + "const data=cr.data||{},rows=Array.isArray(data)?data:(data.course||data.courses||data.list||data.records||[]);"
+                + "if(Array.isArray(data.time))timeRows.push(...data.time);"
+                + "if(Array.isArray(rows))for(const row of rows)allCourses.push(Object.assign({},row,{__queriedWeek:queryWeek}));"
+                + "}"
+                + "const payload={studentName:String(user.name||''),studentId:String(user.userNumber||user.userId||''),college:String(user.departmentName||''),semesterLabel:String(sem.semesterName||''),semesterId:String(sem.semesterId||''),week:week,grades:allGrades,courses:{course:allCourses,time:timeRows}};"
                 + "window.CampusAcademicBridge.onData(JSON.stringify(payload));"
                 + "}catch(e){window.__campusSyncStarted=false;window.CampusAcademicBridge.onError(String(e&&e.message||e));}"
                 + "})();";
