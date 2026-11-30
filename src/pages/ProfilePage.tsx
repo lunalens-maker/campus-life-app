@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AppPreferences, PlatformBinding } from '../types';
 
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const OTA_VERSION_URL =
   'https://github.com/lunalens-maker/campus-life-app/releases/download/latest/version.json';
 
@@ -148,22 +148,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         >
           <GraduationCap size={18} />
           <span>{academicSyncing ? '正在连接并同步…' : '学校登录并同步成绩、课表'}</span>
-        </button>
-
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>i智慧工院 Base URL</div>
-          <input className="input-field" value={izhgxUrl} onChange={(e) => setIzhgxUrl(e.target.value)} />
-        </div>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>完美校园电费接口 URL</div>
-          <input className="input-field" value={wanmeiUrl} onChange={(e) => setWanmeiUrl(e.target.value)} />
-        </div>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 4 }}>住理生活接口 URL</div>
-          <input className="input-field" value={zhuliUrl} onChange={(e) => setZhuliUrl(e.target.value)} />
-        </div>
-        <button type="button" className="primary-btn" onClick={handleSaveUrls}>
-          保存接口配置
         </button>
       </div>
 
